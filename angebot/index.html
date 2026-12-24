@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ben's 3D Studio – Ihr Angebot</title>
+<link rel="icon" href="../anfrage/icon.png">
+<style>
+  :root { --bg:#070B14; --karte:#0F172A; --rand:#1E293B; --text:#F1F5F9; --leise:#94A3B8; --cyan:#22D3EE; --blau:#3B82F6; --lila:#8B5CF6; --rot:#F87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color:var(--text);
+         background: radial-gradient(ellipse at 50% 0%, #14213D 0%, var(--bg) 60%) fixed; min-height:100vh; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 18px 40px; }
+  header { text-align:center; padding: 10px 0 6px; }
+  header img { width: min(100%, 520px); height:auto; background:#F8FAFC; border-radius: 22px; padding: 10px 18px; }
+  h1 { font-size: 28px; margin: 22px 0 6px; line-height:1.2; }
+  .verlauf { background: linear-gradient(90deg, var(--cyan), var(--blau), var(--lila)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p.unter { color: var(--leise); margin: 0 0 18px; font-size: 16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin: 0 0 22px; }
+  .chips span { border:1px solid var(--rand); background: rgba(15,23,42,.7); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+  form, .danke { background: rgba(15,23,42,.85); border:1px solid var(--rand); border-radius: 20px; padding: 20px; }
+  label { display:block; font-size: 14px; color: var(--leise); margin: 14px 0 6px; }
+  label b { color: var(--text); font-weight: 600; }
+  input, textarea, select { width:100%; font: inherit; font-size: 16px; color: var(--text); background:#0B1222; border:1px solid #243149; border-radius: 12px; padding: 12px 13px; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blau); box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+  textarea { min-height: 120px; resize: vertical; }
+  .zwei { display:grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 520px) { .zwei { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+  .hinweis { font-size: 13px; color: var(--leise); margin-top: 6px; }
+  .datei { border:1px dashed #334155; border-radius: 12px; padding: 14px; text-align:center; cursor:pointer; color: var(--leise); }
+  .datei.voll { border-color: var(--blau); color: var(--text); }
+  .check { display:flex; gap:10px; align-items:flex-start; margin-top: 16px; font-size: 14px; color: var(--leise); }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  button { width:100%; margin-top: 18px; border:0; border-radius: 14px; padding: 15px; font: inherit; font-size: 17px; font-weight: 700; color:#fff; cursor:pointer;
+           background: linear-gradient(90deg, #0EA5E9, var(--blau), var(--lila)); box-shadow: 0 6px 24px rgba(59,130,246,.35); }
+  button:disabled { opacity: .6; cursor: default; }
+  .fehler { color: var(--rot); margin-top: 12px; font-size: 15px; min-height: 1em; }
+  .versteckt { position:absolute; left:-5000px; width:1px; height:1px; overflow:hidden; }
+  .danke { display:none; text-align:center; }
+  .danke h2 { margin: 6px 0 8px; }
+  footer { color: var(--leise); font-size: 13px; text-align:center; margin-top: 26px; line-height: 1.6; }
+  footer a { color: var(--leise); }
+  details { margin-top: 10px; text-align:left; }
+  .wahl { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+  @media (max-width: 520px) { .wahl { grid-template-columns: 1fr; } }
+  .wahl button { margin-top: 0; font-size: 16px; padding: 14px 8px; box-shadow: none; }
+  .wahl button.ja { background: #16A34A; } .wahl button.nein { background: #475569; } .wahl button.frage { background: var(--blau); }
+  .wahl button.aktiv { outline: 3px solid #F1F5F9; }
+  .info { font-size: 17px; margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../anfrage/logo.png" alt="Ben's 3D Studio"></header>
+  <h1>Ihr Angebot <span class="verlauf" id="nr"></span></h1>
+  <p class="unter" id="hallo">Einen Moment …</p>
+
+  <form id="f" novalidate style="display:none">
+    <div class="info" id="info"></div>
+    <div class="wahl">
+      <button type="button" class="ja" data-a="ja">✓ Annehmen</button>
+      <button type="button" class="nein" data-a="nein">Ablehnen</button>
+      <button type="button" class="frage" data-a="frage">Frage stellen</button>
+    </div>
+    <label for="text" id="textLabel"><b>Nachricht</b> (optional)</label>
+    <textarea id="text" maxlength="2000" placeholder="z. B. Abholung am Samstag passt mir gut."></textarea>
+    <button id="los" type="submit">Antwort senden</button>
+    <div class="fehler" id="fehler"></div>
+  </form>
+
+  <div class="danke" id="danke">
+    <div style="font-size:48px" id="dankeIcon">✅</div>
+    <h2 id="dankeTitel">Vielen Dank!</h2>
+    <p class="unter" id="dankeText">Ihre Antwort ist angekommen. Ich melde mich in Kürze.</p>
+  </div>
+
+  <footer>
+    Ben's 3D Studio · <a href="mailto:bens3dstudio@gmail.com">bens3dstudio@gmail.com</a>
+    <details><summary>Datenschutz</summary>
+      Ihre Antwort und Nachricht werden nur zur Bearbeitung dieses Angebots verwendet und per E-Mail an Ben's 3D Studio übermittelt.
+      Technisch läuft die Übermittlung über Google (Google Apps Script / Gmail), die Seite liegt bei GitHub Pages.
+    </details>
+  </footer>
+</div>
+<script>
+var SERVER = "https://script.google.com/macros/s/AKfycbwyn-KsBxODf5zGFgZj5Xd3Ch73MxfSHYOip7PtAWos7mdJtE-59tzg-D_gqmPWIde5HQ/exec";
+var $ = function (id) { return document.getElementById(id); };
+var q = new URLSearchParams(location.search), T = q.get("t") || "", aktion = q.get("a") || "";
+var s = q.get("s"); if (s && /^https:\/\/script\.google\.com\//.test(s)) SERVER = s;
+function post(d) { return fetch(SERVER, { method: "POST", body: JSON.stringify(d) }).then(function (r) { return r.json(); }); }
+function waehle(a) {
+  aktion = a;
+  Array.prototype.forEach.call(document.querySelectorAll(".wahl button"), function (b) { b.classList.toggle("aktiv", b.getAttribute("data-a") === a); });
+  $("textLabel").innerHTML = a === "frage" ? "<b>Ihre Frage</b> *" : "<b>Nachricht</b> (optional)";
+  $("text").placeholder = a === "frage" ? "Was möchten Sie wissen?" : a === "nein" ? "Optional: Was passt nicht? (Preis, Termin, …)" : "z. B. Abholung am Samstag passt mir gut.";
+  $("los").textContent = a === "ja" ? "Angebot verbindlich annehmen" : a === "nein" ? "Angebot ablehnen" : a === "frage" ? "Frage senden" : "Antwort senden";
+}
+Array.prototype.forEach.call(document.querySelectorAll(".wahl button"), function (b) { b.onclick = function () { waehle(b.getAttribute("data-a")); }; });
+post({ event: "ang_info", t: T }).then(function (r) {
+  if (!r.ok) throw new Error(r.error);
+  $("nr").textContent = r.nr;
+  $("hallo").textContent = "Hallo" + (r.name ? " " + r.name : "") + ", wie möchten Sie auf das Angebot antworten?";
+  $("info").textContent = (r.summe ? "Angebotssumme: " + r.summe + ". " : "") + (r.letzte ? "Sie haben bereits geantwortet (" + r.letzte + ") – Sie können Ihre Antwort hier ändern." : "");
+  $("f").style.display = "block";
+  waehle(/^(ja|nein|frage)$/.test(aktion) ? aktion : "");
+}).catch(function (x) { $("hallo").textContent = (x && x.message) || "Der Link konnte nicht geladen werden. Bitte antworten Sie einfach auf die E-Mail."; });
+$("f").onsubmit = function (e) {
+  e.preventDefault();
+  if (!aktion) { $("fehler").textContent = "Bitte zuerst Annehmen, Ablehnen oder Frage stellen wählen."; return; }
+  var text = $("text").value.trim();
+  if (aktion === "frage" && text.length < 3) { $("fehler").textContent = "Bitte Ihre Frage eintragen."; return; }
+  $("los").disabled = true; $("fehler").textContent = "";
+  post({ event: "ang_antwort", t: T, aktion: aktion, text: text }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    $("f").style.display = "none"; $("danke").style.display = "block";
+    if (aktion === "ja") { $("dankeTitel").textContent = "Vielen Dank für Ihren Auftrag!"; $("dankeText").textContent = "Ich melde mich in Kürze mit den nächsten Schritten (Zahlung, Übergabe)."; }
+    if (aktion === "nein") { $("dankeIcon").textContent = "👍"; $("dankeTitel").textContent = "Danke für Ihre Rückmeldung"; $("dankeText").textContent = "Schade – vielleicht klappt es beim nächsten Mal."; }
+    if (aktion === "frage") { $("dankeIcon").textContent = "💬"; $("dankeTitel").textContent = "Frage ist angekommen"; $("dankeText").textContent = "Ich antworte Ihnen so schnell wie möglich per E-Mail."; }
+  }).catch(function (x) { $("fehler").textContent = (x && x.message) || "Senden hat nicht geklappt. Bitte antworten Sie einfach auf die E-Mail."; $("los").disabled = false; });
+};
+</script>
+</body>
+</html>
